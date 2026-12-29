@@ -1,4 +1,12 @@
 {
+    "hashes":  {
+                   "jarvis.py":  "a36e37f32ce1feef27fc02fabe59a7008a3aa5ed7a08743109bb8124d75343fe",
+                   "jarvis_ui.py":  "e1c4b805301c510664fad79862d6e655a5eee997efc277d11ebfee4e863844a3",
+                   "updater.py":  "3b570374eda62620fb65ef5a16cd95d0779d6665b263bea354c878d4caacbddd",
+                   "requirements.txt":  "d5db732a9acc7e1e75ed7348c65af8eaaf35176bbf05444d1b84a22d1fd82b38",
+                   "uninstall.ps1":  "9cd8db7784fd03b6257d948622847545b880888a2ab2a3f621174bd54a694895",
+                   "Uninstall-Jarvis.bat":  "23a6c70ff6e48ceaefaed6d99f18864ae657cfbde33467d945172302c66d0226"
+               },
     "files":  [
                   "jarvis.py",
                   "jarvis_ui.py",
@@ -7,6 +15,6 @@
                   "uninstall.ps1",
                   "Uninstall-Jarvis.bat"
               ],
-    "version":  2,
-    "notes":  "Fix updater."
+    "version":  3,
+    "notes":  "Signed updates"
 }

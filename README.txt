@@ -33,6 +33,11 @@ Click the gear icon in the Jarvis window. You can change:
 Changes apply straight away and are saved in  %USERPROFILE%\Jarvis\settings.json
 (delete that file to go back to defaults).
 
+AUTO-UPDATE
+Jarvis checks for new versions each time it starts (and every 6 hours) and installs them
+automatically, then restarts. Turn it off with the gear icon > Automatically install updates.
+Your settings are never touched by updates.
+
 NOTES
 - Speech recognition uses Google's free web service, so audio is sent to
   Google and you need internet. The AI itself runs locally via Ollama.
