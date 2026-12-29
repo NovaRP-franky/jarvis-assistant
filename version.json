@@ -1,6 +1,6 @@
 {
     "hashes":  {
-                   "jarvis.py":  "a36e37f32ce1feef27fc02fabe59a7008a3aa5ed7a08743109bb8124d75343fe",
+                   "jarvis.py":  "dd143d167124eaf0d5bb3034889617e0f6050f7005365f15e49d797bb8db75cc",
                    "jarvis_ui.py":  "e1c4b805301c510664fad79862d6e655a5eee997efc277d11ebfee4e863844a3",
                    "updater.py":  "3b570374eda62620fb65ef5a16cd95d0779d6665b263bea354c878d4caacbddd",
                    "requirements.txt":  "d5db732a9acc7e1e75ed7348c65af8eaaf35176bbf05444d1b84a22d1fd82b38",
@@ -15,6 +15,6 @@
                   "uninstall.ps1",
                   "Uninstall-Jarvis.bat"
               ],
-    "version":  5,
-    "notes":  "Signed updates"
+    "version":  6,
+    "notes":  "Media controls: next/previous/pause/volume"
 }

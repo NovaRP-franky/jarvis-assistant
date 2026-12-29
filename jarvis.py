@@ -260,9 +260,46 @@ def time_in(place):
     return f"I don't know the time zone for {place}."
 
 
+MEDIA_KEYS = {"next": 0xB0, "prev": 0xB1, "playpause": 0xB3, "mute": 0xAD, "down": 0xAE, "up": 0xAF}
+
+
+def media_key(name, times=1):
+    import ctypes
+    for _ in range(times):
+        ctypes.windll.user32.keybd_event(MEDIA_KEYS[name], 0, 1, 0)
+        ctypes.windll.user32.keybd_event(MEDIA_KEYS[name], 0, 3, 0)
+
+
+def media_control(c):
+    """System media keys: control YouTube (in Chrome/Edge), Apple Music, Spotify, etc."""
+    if len(c.split()) > 6:
+        return None
+    if re.search(r"\b(?:next|skip|forward)\b", c) and re.search(r"\b(?:song|track|video|one|music|skip)\b", c):
+        media_key("next")
+        return "Skipping to the next one."
+    if re.search(r"\b(?:previous|last|back|rewind)\b", c) and re.search(r"\b(?:song|track|video|one|music|go back)\b", c):
+        media_key("prev")
+        return "Going back."
+    if re.fullmatch(r"(?:please )?(?:pause|resume|unpause|continue|play|stop)(?: the)?(?: music| song| video| it| playback)?(?: please)?", c):
+        media_key("playpause")
+        return "Done."
+    if re.search(r"\bvolume up\b|\b(?:louder|turn it up|turn up the volume)\b", c):
+        media_key("up", 5)
+        return "Volume up."
+    if re.search(r"\bvolume down\b|\b(?:quieter|turn it down|turn down the volume)\b", c):
+        media_key("down", 5)
+        return "Volume down."
+    if re.fullmatch(r"(?:un)?mute(?: it| the sound| the volume)?", c):
+        media_key("mute")
+        return "Done."
+    return None
+
+
 def handle_skill(cmd):
     """Return a reply if a built-in skill matches, else None."""
     c = cmd.lower().strip()
+    if reply := media_control(c.strip(" .!?")):
+        return reply
     if m := re.match(r"(?:open|launch|start) (.+)", c):
         return open_app(m.group(1))
     if m := re.match(r"(?:search|google|look up)(?: for)? (.+)", c):

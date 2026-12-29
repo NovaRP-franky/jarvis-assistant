@@ -36,7 +36,7 @@ Changes apply straight away and are saved in  %USERPROFILE%\Jarvis\settings.json
 AUTO-UPDATE
 Jarvis checks for new versions each time it starts (and every 6 hours) and installs them
 automatically, then restarts. Turn it off with the gear icon > Automatically install updates.
-Your settings are never touched by updates.
+Updates are digitally signed by the author and verified before installing, so nothing\r\nelse can push code to your PC. Your settings are never touched by updates.
 
 NOTES
 - Speech recognition uses Google's free web service, so audio is sent to
