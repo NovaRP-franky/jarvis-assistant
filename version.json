@@ -1,6 +1,6 @@
 {
     "hashes":  {
-                   "jarvis.py":  "dd143d167124eaf0d5bb3034889617e0f6050f7005365f15e49d797bb8db75cc",
+                   "jarvis.py":  "275ccb39821ccb5cd40c5028ee4d6f5187bb59083a36d29ab5d334e8ec88f22d",
                    "jarvis_ui.py":  "e1c4b805301c510664fad79862d6e655a5eee997efc277d11ebfee4e863844a3",
                    "updater.py":  "3b570374eda62620fb65ef5a16cd95d0779d6665b263bea354c878d4caacbddd",
                    "requirements.txt":  "d5db732a9acc7e1e75ed7348c65af8eaaf35176bbf05444d1b84a22d1fd82b38",
@@ -15,6 +15,6 @@
                   "uninstall.ps1",
                   "Uninstall-Jarvis.bat"
               ],
-    "version":  6,
-    "notes":  "Media controls: next/previous/pause/volume"
+    "version":  7,
+    "notes":  "Playlists on Apple Music and Spotify"
 }

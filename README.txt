@@ -33,6 +33,11 @@ Click the gear icon in the Jarvis window. You can change:
 Changes apply straight away and are saved in  %USERPROFILE%\Jarvis\settings.json
 (delete that file to go back to defaults).
 
+MUSIC PLAYLISTS
+Say "Jarvis, play my <name> playlist" to start a playlist from your Apple Music library.
+For Spotify, add playlists to settings.json, e.g. "playlists": {"gym": "https://open.spotify.com/playlist/..."}
+then say "play my gym playlist". Also: "play <song> on spotify / apple music".
+
 AUTO-UPDATE
 Jarvis checks for new versions each time it starts (and every 6 hours) and installs them
 automatically, then restarts. Turn it off with the gear icon > Automatically install updates.

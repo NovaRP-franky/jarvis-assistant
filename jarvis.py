@@ -36,6 +36,7 @@ DEFAULTS = {
     "accent": "",                    # optional hex colour override, e.g. #ff8800
     "greet_on_start": True,
     "auto_update": True,             # check GitHub for new versions on start
+    "playlists": {},                 # "name": "spotify / apple music playlist link"
     "custom_apps": {},               # "phrase": "path, url or command"
     "quick_buttons": [["What time is it", "Time"], ["What's the weather in London", "Weather"],
                       ["Tell me a joke", "Joke"], ["Go to sleep", "Sleep"]],
@@ -43,6 +44,7 @@ DEFAULTS = {
 SETTINGS = dict(DEFAULTS)
 BACKEND = OLLAMA_MODEL = OPENAI_MODEL = SYSTEM_PROMPT = TTS_VOICE = ""
 USER_NAME = NAME = "Jarvis"
+PLAYLISTS = {}
 CUSTOM_APPS = {}
 
 
@@ -68,7 +70,7 @@ def save_settings(new=None):
 
 
 def apply_settings():
-    global BACKEND, OLLAMA_MODEL, OPENAI_MODEL, SYSTEM_PROMPT, TTS_VOICE, USER_NAME, NAME, WAKE_RE, CUSTOM_APPS
+    global BACKEND, OLLAMA_MODEL, OPENAI_MODEL, SYSTEM_PROMPT, TTS_VOICE, USER_NAME, NAME, WAKE_RE, CUSTOM_APPS, PLAYLISTS
     s = SETTINGS
     BACKEND, OLLAMA_MODEL, OPENAI_MODEL = s["backend"], s["model"], s["openai_model"]
     TTS_VOICE = s["voice"]
@@ -78,6 +80,7 @@ def apply_settings():
         f"You are {NAME}, a voice assistant. Your personality: {s['personality']}. "
         f"Address the user as {USER_NAME}. Reply in one or two short spoken sentences, no markdown."
     )
+    PLAYLISTS = {k.lower().strip(): v for k, v in (s["playlists"] or {}).items() if k.strip()}
     CUSTOM_APPS = {k.lower().strip(): v for k, v in (s["custom_apps"] or {}).items() if k.strip()}
     words = [NAME.lower()] + [a.strip().lower() for a in s["wake_aliases"].split(",") if a.strip()]
     if NAME.lower() == "jarvis":
@@ -236,6 +239,95 @@ def play_music(query):
     return f"Looking up {query} on YouTube."
 
 
+MUSIC_PS = r"""
+param([string]$App, [string]$Item = '')
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$AE = [Windows.Automation.AutomationElement]
+function Find-Win {
+    $AE::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition) |
+        ? { $_.Current.Name -like "*$App*" } | select -First 1
+}
+$w = $null
+for ($i = 0; $i -lt 40 -and -not $w; $i++) { $w = Find-Win; if (-not $w) { Start-Sleep -Milliseconds 500 } }
+if (-not $w) { 'nowindow'; exit }
+try { $w.SetFocus() } catch {}
+Start-Sleep -Milliseconds 1500
+function Press($el) {
+    $o = $null
+    if ($el.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$o)) { $o.Invoke(); return $true }
+    if ($el.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref]$o)) { $o.Select(); return $true }
+    return $false
+}
+if ($Item) {
+    $all = $w.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)
+    $hit = $all | ? { $_.Current.Name -eq $Item -and $_.Current.ControlType.ProgrammaticName -eq 'ControlType.ListItem' } | select -First 1
+    if (-not $hit) { $hit = $all | ? { $_.Current.Name -like "*$Item*" -and $_.Current.ControlType.ProgrammaticName -eq 'ControlType.ListItem' } | select -First 1 }
+    if (-not $hit) { 'notfound'; exit }
+    [void](Press $hit)
+    Start-Sleep -Seconds 2
+}
+$btn = $null
+for ($i = 0; $i -lt 10 -and -not $btn; $i++) {
+    $all = $w.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)
+    $btn = $all | ? { $_.Current.AutomationId -eq 'PlayButtonElement' } | select -First 1
+    if (-not $btn) { $btn = $all | ? { $_.Current.Name -eq 'Play' -and $_.Current.ControlType.ProgrammaticName -eq 'ControlType.Button' -and $_.Current.AutomationId -ne 'TransportControl_PlayPauseStop' } | select -First 1 }
+    if (-not $btn) { Start-Sleep -Milliseconds 700 }
+}
+if ($btn -and (Press $btn)) { 'playing' } else { 'noplay' }
+"""
+
+
+def _music_ui(app, item=""):
+    """Click Play in the Apple Music / Spotify desktop app (optionally on a named sidebar playlist)."""
+    path = os.path.join(os.environ.get("TEMP", "."), "jarvis_musicctl.ps1")
+    with open(path, "w", encoding="utf-8-sig") as f:
+        f.write(MUSIC_PS)
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path, "-App", app, "-Item", item],
+                       capture_output=True, text=True, timeout=90, creationflags=0x08000000)
+    return (r.stdout or "").strip().splitlines()[-1] if (r.stdout or "").strip() else ""
+
+
+def _link_to_uri(link):
+    link = link.strip()
+    if m := re.match(r"https?://open\.spotify\.com/(?:intl-\w+/)?(playlist|album|artist|track|show)/(\w+)", link):
+        return f"spotify:{m.group(1)}:{m.group(2)}", "Spotify"
+    if link.startswith("spotify:"):
+        return link, "Spotify"
+    if "music.apple.com" in link:
+        return "musics://" + re.sub(r"^\w+://", "", link), "Apple Music"
+    return link, None
+
+
+def play_playlist(name, service=None):
+    name = name.strip(" .?!")
+    link = PLAYLISTS.get(name.lower())
+    if link:
+        uri, app = _link_to_uri(link)
+        app = app or ("Spotify" if (service or "").startswith("spot") else "Apple Music")
+        os.startfile(uri)
+        ok = _music_ui(app)
+        return f"Playing {name} on {app}." if ok == "playing" else f"I've opened {name} on {app}, but you may need to press play."
+    if (service or "").startswith("spot"):
+        os.startfile("spotify:search:" + urllib.parse.quote(name))
+        return f"Searching Spotify for {name}. Add its link in settings if you want me to start it automatically."
+    open_app("apple music")
+    ok = _music_ui("Apple Music", name)
+    if ok == "playing":
+        return f"Playing {name} on Apple Music."
+    if ok == "notfound":
+        webbrowser.open("https://music.apple.com/search?term=" + urllib.parse.quote(name))
+        return f"I couldn't find a playlist called {name} in your Apple Music library."
+    return "I couldn't control Apple Music."
+
+
+def play_on_service(query, service):
+    if service.startswith("spot"):
+        os.startfile("spotify:search:" + urllib.parse.quote(query))
+        return f"Searching Spotify for {query}."
+    os.startfile("musics://music.apple.com/search?term=" + urllib.parse.quote(query))
+    return f"Searching Apple Music for {query}."
+
+
 def weather(city):
     try:
         r = requests.get(f"https://wttr.in/{urllib.parse.quote(city)}?format=%l:+%C,+%t,+wind+%w", timeout=8)
@@ -304,6 +396,10 @@ def handle_skill(cmd):
         return open_app(m.group(1))
     if m := re.match(r"(?:search|google|look up)(?: for)? (.+)", c):
         return web_search(m.group(1))
+    if m := re.match(r"play (?:my |the |our )?(.+?) playlist(?: on (spotify|apple music))?$", c):
+        return play_playlist(m.group(1), m.group(2))
+    if m := re.match(r"play (.+?) on (spotify|apple music)$", c):
+        return play_on_service(m.group(1), m.group(2))
     if m := re.match(r"play (.+)", c):
         return play_music(m.group(1))
     if m := re.match(r"(?:what's|what is|how's)? ?the weather(?: like)?(?: in (.+))?", c):
