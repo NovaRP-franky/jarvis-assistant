@@ -1,0 +1,7 @@
+requests
+pyttsx3
+SpeechRecognition
+sounddevice
+numpy
+tzdata
+edge-tts
