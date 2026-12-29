@@ -1,4 +1,4 @@
-﻿{
+{
     "files":  [
                   "jarvis.py",
                   "jarvis_ui.py",
@@ -7,6 +7,6 @@
                   "uninstall.ps1",
                   "Uninstall-Jarvis.bat"
               ],
-    "version":  1,
-    "notes":  "First public release with auto-update."
+    "version":  2,
+    "notes":  "Fix updater."
 }

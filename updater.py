@@ -22,7 +22,7 @@ def _get(name):
 
 def local_version():
     try:
-        with open(os.path.join(HERE, "version.json"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, "version.json"), encoding="utf-8-sig") as f:
             return int(json.load(f).get("version", 0))
     except (OSError, ValueError):
         return 0
@@ -31,7 +31,7 @@ def local_version():
 def check_and_update():
     """Returns (version, notes) if an update was installed, otherwise None. Never raises."""
     try:
-        manifest = json.loads(_get("version.json").decode("utf-8"))
+        manifest = json.loads(_get("version.json").decode("utf-8-sig"))
         remote = int(manifest["version"])
         if remote <= local_version():
             return None
